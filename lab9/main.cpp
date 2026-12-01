@@ -9,7 +9,7 @@
 #include <random>
 using namespace std;
 
-// Узел дерева (общий для бинарного дерева и BST)
+// Узел дерева
 struct Node
 {
 	int data;
@@ -18,43 +18,41 @@ struct Node
 	Node(int val) : data(val), left(nullptr), right(nullptr) {}
 };
 
-// =====================================================================
 // ЧАСТЬ 1. БИНАРНОЕ ДЕРЕВО И ОБХОДЫ
-// =====================================================================
 
 class BinaryTree
 {
 private:
 	Node *root;
 
-	// Прямой обход: корень -> левое -> правое
+	// Прямой обход
 	void preOrder(Node *node) const
 	{
 		if (node == nullptr)
 			return;
-		cout << node->data << " ";
-		preOrder(node->left);
-		preOrder(node->right);
+		cout << node->data << " "; // Сначала корень
+		preOrder(node->left);	   // Сначала левое поддерево
+		preOrder(node->right);	   // Затем правое поддерево
 	}
 
-	// Симметричный обход: левое -> корень -> правое
+	// Симметричный обход
 	void inOrder(Node *node) const
 	{
 		if (node == nullptr)
 			return;
-		inOrder(node->left);
-		cout << node->data << " ";
-		inOrder(node->right);
+		inOrder(node->left);	   // Сначала левое поддерево
+		cout << node->data << " "; // Затем корень
+		inOrder(node->right);	   // Затем правое поддерево
 	}
 
-	// Обратный обход: левое -> правое -> корень
+	// Обратный обход
 	void postOrder(Node *node) const
 	{
 		if (node == nullptr)
 			return;
-		postOrder(node->left);
-		postOrder(node->right);
-		cout << node->data << " ";
+		postOrder(node->left);	   // Сначала левое поддерево
+		postOrder(node->right);	   // Затем правое поддерево
+		cout << node->data << " "; // Затем корень
 	}
 
 	// Лист - узел без потомков
@@ -67,7 +65,7 @@ private:
 		return countLeaves(node->left) + countLeaves(node->right);
 	}
 
-	// Освобождение памяти (обход "снизу вверх")
+	// Освобождение памяти
 	void destroy(Node *node)
 	{
 		if (node == nullptr)
@@ -81,8 +79,7 @@ public:
 	BinaryTree() : root(nullptr) {}
 	~BinaryTree() { destroy(root); }
 
-	// Дерево из методички: корень 10; слева 5 (потомки 3 и 7, у 7 слева 6);
-	// справа 15 (справа 20, у 20 слева 18).
+	// Создание дерева
 	void buildSample()
 	{
 		destroy(root);
@@ -96,34 +93,38 @@ public:
 		root->right->right->left = new Node(18);
 	}
 
+	// Обходы
 	void preOrder() const
 	{
 		preOrder(root);
 		cout << endl;
 	}
+	// Симметричный обход
 	void inOrder() const
 	{
 		inOrder(root);
 		cout << endl;
 	}
+
+	// Обратный обход
 	void postOrder() const
 	{
 		postOrder(root);
 		cout << endl;
 	}
+
+	// Количество листьев
 	int countLeaves() const { return countLeaves(root); }
 };
 
-// =====================================================================
 // ЧАСТЬ 2. БИНАРНОЕ ДЕРЕВО ПОИСКА (BST)
-// =====================================================================
 
 class BST
 {
 private:
 	Node *root;
 
-	// Вставка: меньше - влево, больше - вправо, дубликаты игнорируем
+	// Вставка нового ключа
 	Node *insert(Node *node, int key)
 	{
 		if (node == nullptr)
@@ -135,6 +136,7 @@ private:
 		return node;
 	}
 
+	// Поиск ключа
 	Node *search(Node *node, int key) const
 	{
 		if (node == nullptr || node->data == key)
@@ -144,6 +146,7 @@ private:
 		return search(node->right, key);
 	}
 
+	// Минимальный и максимальный элементы
 	Node *findMin(Node *node) const
 	{
 		while (node->left != nullptr)
@@ -151,6 +154,7 @@ private:
 		return node;
 	}
 
+	// Максимальный элемент
 	Node *findMax(Node *node) const
 	{
 		while (node->right != nullptr)
@@ -158,7 +162,7 @@ private:
 		return node;
 	}
 
-	// Удаление (три случая из методички)
+	// Удаление ключа
 	Node *remove(Node *node, int key)
 	{
 		if (node == nullptr)
@@ -189,7 +193,7 @@ private:
 				delete node;
 				return temp;
 			}
-			// Случай 3: два потомка - берём минимум правого поддерева
+			// Случай 3: два потомка - заменяем на минимальный элемент из правого поддерева
 			Node *minNode = findMin(node->right);
 			node->data = minNode->data;
 			node->right = remove(node->right, minNode->data);
@@ -213,9 +217,7 @@ private:
 		return 1 + max(height(node->left), height(node->right));
 	}
 
-	// k-й наименьший: симметричный обход выдаёт числа по возрастанию,
-	// поэтому считаем посещённые узлы и останавливаемся на k-м.
-	// counter - сколько узлов уже посещено, result - найденное значение.
+	// k-й наименьший элемент
 	void kthSmallest(Node *node, int k, int &counter, int &result, bool &found) const
 	{
 		if (node == nullptr || found)
@@ -233,6 +235,7 @@ private:
 		kthSmallest(node->right, k, counter, result, found);
 	}
 
+	// Освобождение памяти
 	void destroy(Node *node)
 	{
 		if (node == nullptr)
@@ -252,6 +255,7 @@ public:
 	bool isEmpty() const { return root == nullptr; }
 	int getHeight() const { return height(root); }
 
+	// Симметричный обход
 	void print() const
 	{
 		if (root == nullptr)
@@ -263,7 +267,7 @@ public:
 		cout << endl;
 	}
 
-	// Возвращает true и кладёт значение в result, если k-й элемент существует
+	// k-й наименьший элемент
 	bool kthSmallest(int k, int &result) const
 	{
 		if (k < 1)
@@ -274,7 +278,7 @@ public:
 		return found;
 	}
 
-	// Минимум и максимум (для пустого дерева возвращают false)
+	// Минимум и максимум
 	bool getMin(int &result) const
 	{
 		if (root == nullptr)
@@ -291,9 +295,7 @@ public:
 	}
 };
 
-// =====================================================================
 // ДЕМОНСТРАЦИЯ
-// =====================================================================
 
 void demoPart1()
 {

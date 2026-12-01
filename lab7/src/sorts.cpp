@@ -6,10 +6,10 @@
 using namespace std;
 using namespace chrono;
 
-// ---------- Быстрая сортировка ----------
+// Быстрая сортировка
 int partition(int arr[], int low, int high)
 {
-    int pivot = arr[high]; // опорный элемент - последний
+    int pivot = arr[high];
     int i = low - 1;
     for (int j = low; j < high; j++)
     {
@@ -33,7 +33,7 @@ void quickSort(int arr[], int low, int high)
     }
 }
 
-// ---------- Сортировка слиянием ----------
+//  Сортировка слиянием
 void merge(int arr[], int left, int mid, int right)
 {
     int n1 = mid - left + 1;
@@ -59,7 +59,7 @@ void merge(int arr[], int left, int mid, int right)
     while (j < n2)
         arr[k++] = R[j++];
 
-    delete[] L; // освобождаем память (нет утечек)
+    delete[] L;
     delete[] R;
 }
 
@@ -74,7 +74,7 @@ void mergeSort(int arr[], int left, int right)
     }
 }
 
-// ---------- Пирамидальная сортировка ----------
+// Пирамидальная сортировка
 void heapify(int arr[], int n, int i)
 {
     int largest = i;
@@ -96,9 +96,9 @@ void heapify(int arr[], int n, int i)
 void heapSort(int arr[], int n)
 {
     for (int i = n / 2 - 1; i >= 0; i--)
-        heapify(arr, n, i); // построение кучи
+        heapify(arr, n, i);
     for (int i = n - 1; i > 0; i--)
-    { // извлечение максимума
+    {
         swap(arr[0], arr[i]);
         heapify(arr, i, 0);
     }
@@ -134,7 +134,7 @@ long long measureTime(void (*sortFunc)(int[], int), int arr[], int n)
 
 int main()
 {
-    // Небольшой тест на корректность
+    // Тест на корректность
     int test[] = {64, 34, 25, 12, 22, 11, 90, 5};
     int n = sizeof(test) / sizeof(test[0]);
     heapSort(test, n);

@@ -2,7 +2,6 @@
 #include <iostream>
 #include "../include/structures.hpp"
 
-// Возвращает true, если f() выбросила исключение типа Ex
 template <typename Ex, typename F>
 bool throwsEx(F f)
 {

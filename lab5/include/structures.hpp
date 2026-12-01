@@ -26,9 +26,11 @@ public:
 	Stack() : data(new T[4]), topIndex(-1), capacity(4) {}
 	~Stack() { delete[] data; }
 
+	// Копирование и присваивание запрещены:
 	Stack(const Stack &) = delete;
 	Stack &operator=(const Stack &) = delete;
 
+	// Добавляем значение в вершину
 	void push(const T &value)
 	{
 		if (topIndex + 1 == capacity)
@@ -36,6 +38,7 @@ public:
 		data[++topIndex] = value;
 	}
 
+	// Убрать значение из вершины
 	T pop()
 	{
 		if (isEmpty())
@@ -43,6 +46,7 @@ public:
 		return data[topIndex--];
 	}
 
+	// Посмотреть вершину без изменений
 	T top() const
 	{
 		if (isEmpty())
@@ -50,18 +54,20 @@ public:
 		return data[topIndex];
 	}
 
-	bool isEmpty() const { return topIndex == -1; }
-	int size() const { return topIndex + 1; }
+	bool isEmpty() const { return topIndex == -1; } // Пуст если вершин нет
+	int size() const { return topIndex + 1; }		// ко-во элементов
 };
 
+// Очередь в кольцевом массиве
 template <typename T>
 class Queue
 {
 	T *data;
 	int head;	  // индекс первого элемента
-	int count;	  // сколько элементов лежит в очереди
+	int count;	  //  кол-во элементов в очереди
 	int capacity; // размер массива
 
+	// Расширение массива
 	void grow()
 	{
 		T *bigger = new T[capacity * 2];
@@ -80,6 +86,7 @@ public:
 	Queue(const Queue &) = delete;
 	Queue &operator=(const Queue &) = delete;
 
+	// Добавляем элемент в конец оцереди
 	void enqueue(const T &value)
 	{
 		if (count == capacity)
@@ -88,6 +95,7 @@ public:
 		count++;
 	}
 
+	// Проход по элементам
 	T dequeue()
 	{
 		if (isEmpty())
@@ -98,6 +106,7 @@ public:
 		return value;
 	}
 
+	// Просмотр очереди
 	T front() const
 	{
 		if (isEmpty())
@@ -105,27 +114,30 @@ public:
 		return data[head];
 	}
 
-	bool isEmpty() const { return count == 0; }
-	int size() const { return count; }
+	bool isEmpty() const { return count == 0; } // проверка размера
+	int size() const { return count; }			// возврать размера
 };
 
+// Двусвязный список
 template <typename T>
 class Deque
 {
 	struct Node
 	{
 		T data;
-		Node *prev; // сосед слева
-		Node *next; // сосед справа
+		Node *prev; // элемент слева
+		Node *next; // элемент справа
 		Node(const T &v) : data(v), prev(nullptr), next(nullptr) {}
 	};
 
 	Node *head; // первый узел
 	Node *tail; // последний узел
-	int count;
+	int count;	// Кол-во узлов в деке
 
 public:
 	Deque() : head(nullptr), tail(nullptr), count(0) {}
+
+	// Удаление всех узлов
 	~Deque()
 	{
 		while (!isEmpty())
@@ -135,6 +147,7 @@ public:
 	Deque(const Deque &) = delete;
 	Deque &operator=(const Deque &) = delete;
 
+	// Добавление в начало
 	void push_front(const T &value)
 	{
 		Node *node = new Node(value);
@@ -151,6 +164,7 @@ public:
 		count++;
 	}
 
+	// Добавление в начало
 	void push_back(const T &value)
 	{
 		Node *node = new Node(value);
@@ -167,6 +181,7 @@ public:
 		count++;
 	}
 
+	// Удаление из начала
 	T pop_front()
 	{
 		if (isEmpty())
@@ -183,6 +198,7 @@ public:
 		return value;
 	}
 
+	// Удаление из конца
 	T pop_back()
 	{
 		if (isEmpty())
@@ -199,6 +215,7 @@ public:
 		return value;
 	}
 
+	// Проверка дека
 	T front() const
 	{
 		if (isEmpty())
@@ -217,13 +234,15 @@ public:
 	int size() const { return count; }
 };
 
+// Очередь с приоритетом
 template <typename T>
 class PriorityQueue
 {
-	T *heap;
-	int count;
-	int capacity;
+	T *heap;	  // Массив хрянящий кучу
+	int count;	  // Кол-во элементов в куче
+	int capacity; // Размер массива
 
+	// Удвоение массива
 	void grow()
 	{
 		T *bigger = new T[capacity * 2];
@@ -234,6 +253,7 @@ class PriorityQueue
 		capacity *= 2;
 	}
 
+	// всплытие
 	void heapifyUp(int i)
 	{
 		while (i > 0 && heap[i] > heap[(i - 1) / 2])
@@ -243,6 +263,7 @@ class PriorityQueue
 		}
 	}
 
+	// Погружение
 	void heapifyDown(int i)
 	{
 		while (true)
@@ -299,10 +320,11 @@ public:
 	int size() const { return count; }
 };
 
+// вычисление выражения в обратной польской записи
 inline double evalRPN(const std::string &expr)
 {
-	Stack<double> st;
-	std::istringstream in(expr);
+	Stack<double> st;			 // Стек для операндов
+	std::istringstream in(expr); // Разбиение строкм по пробелам
 	std::string token;
 
 	while (in >> token)
@@ -352,6 +374,7 @@ inline double evalRPN(const std::string &expr)
 	return st.pop();
 }
 
+// Очередь на двух стеках
 template <typename T>
 class TwoStackQueue
 {
@@ -388,6 +411,7 @@ public:
 	int size() const { return inStack.size() + outStack.size(); }
 };
 
+// Дек фиксированной ёмкости на кольцевом массиве
 template <typename T>
 class FixedDeque
 {
