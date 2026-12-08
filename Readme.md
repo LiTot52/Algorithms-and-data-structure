@@ -20,11 +20,11 @@
 | 8 | Двоичный поиск. Хеш-таблицы | 2 / продвинутый | [Readme-for-8lb.md](lab8/Readme-for-8lb.md) | готово |
 | 9 | Бинарное дерево. Обходы. BST | 2 / продвинутый | [Readme-for-9lb.md](lab9/Readme-for-9lb.md) | готово |
 | 10 | AVL-дерево. Префиксное дерево | 2 / продвинутый | [Readme-for-10lb.md](lab10/Readme-for-10lb.md) | готово |
-| 11 | - | 2 / продвинутый | [Readme-for-11lb.md](lab11/Readme-for-11lb.md) | в работе |
-| 12 | - | - | [Readme-for-12lb.md](lab12/Readme-for-12lb.md) | в работе |
-| 13 | - | - | [Readme-for-13lb.md](lab13/Readme-for-13lb.md) | в работе |
-| 14 | - | - | [Readme-for-14lb.md](lab14/Readme-for-14lb.md) | в работе |
-| 15 | - | - | [Readme-for-15lb.md](lab15/Readme-for-15lb.md) | в работе |
+| 11 | Представление графов. DFS и BFS | 2 / продвинутый | [Readme-for-11lb.md](lab11/Readme-for-11lb.md) | готово |
+| 12 | Алгоритмы Дейкстры и Флойда-Уоршелла | 2 / продвинутый | [Readme-for-12lb.md](lab12/Readme-for-12lb.md) | готово |
+| 13 | Алгоритмы Прима и Краскала. Минимальное остовное дерево | 2 / продвинутый | [Readme-for-13lb.md](lab13/Readme-for-13lb.md) | готово |
+| 14 | Динамическое программирование. Задача о рюкзаке. LCS | 2 / продвинутый | [Readme-for-14lb.md](lab14/Readme-for-14lb.md) | готово |
+| 15 | Алгоритм Кнута-Морриса-Пратта. STL | 2 / продвинутый | [Readme-for-15lb.md](lab15/Readme-for-15lb.md) | готово |
 | 16 | - | - | [Readme-for-16lb.md](lab16/Readme-for-16lb.md) | в работе |
 | 17 | - | - | [Readme-for-17lb.md](lab17/Readme-for-17lb.md) | в работе |
 | 18 | - | - | [Readme-for-18lb.md](lab18/Readme-for-18lb.md) | в работе |
