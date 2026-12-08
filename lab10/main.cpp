@@ -1,7 +1,7 @@
 // Лабораторная работа №10. AVL-дерево. Префиксное дерево
 // Вариант 2:
-//   Часть 1 - AVL: вставка, балансировка + поиск максимального элемента
-//   Часть 2 - Trie: вставка, поиск + удаление слова
+//   Часть 1 - AVL: вставка, балансировка, поиск максимума
+//   Часть 2 - Trie: вставка, поиск, удаление слова
 //   Часть 3 - сравнение AVL и BST (случайные и отсортированные данные)
 
 #include <iostream>
@@ -14,16 +14,14 @@
 using namespace std;
 using namespace chrono;
 
-// =====================================================================
 // ЧАСТЬ 1. AVL-ДЕРЕВО
-// =====================================================================
 
 struct AVLNode
 {
-	int key;
-	AVLNode *left;
-	AVLNode *right;
-	int height; // высота поддерева с корнем в этом узле (лист = 1)
+	int key;		// ключ
+	AVLNode *left;	// левый потомок
+	AVLNode *right; // правый потомок
+	int height;		// высота поддерева с корнем в этом узле
 	AVLNode(int k) : key(k), left(nullptr), right(nullptr), height(1) {}
 };
 
@@ -32,20 +30,22 @@ class AVLTree
 private:
 	AVLNode *root;
 
+	// Высота узла (0 для пустого)
 	int height(AVLNode *node) const { return node ? node->height : 0; }
 
-	// Фактор баланса = высота левого - высота правого
+	// Баланс = высота левого - высота правого
 	int balanceFactor(AVLNode *node) const
 	{
 		return height(node->left) - height(node->right);
 	}
 
+	// Пересчёт высоты по высотам потомков
 	void updateHeight(AVLNode *node)
 	{
 		node->height = 1 + max(height(node->left), height(node->right));
 	}
 
-	// Правый поворот (левое поддерево слишком высокое)
+	// Правый поворот вокруг y (левое поддерево слишком высокое)
 	AVLNode *rightRotate(AVLNode *y)
 	{
 		AVLNode *x = y->left;
@@ -54,10 +54,10 @@ private:
 		y->left = T2;
 		updateHeight(y); // сначала нижний узел
 		updateHeight(x);
-		return x; // x становится новым корнем поддерева
+		return x; // новый корень поддерева
 	}
 
-	// Левый поворот (правое поддерево слишком высокое)
+	// Левый поворот вокруг x (правое поддерево слишком высокое)
 	AVLNode *leftRotate(AVLNode *x)
 	{
 		AVLNode *y = x->right;
@@ -69,7 +69,7 @@ private:
 		return y;
 	}
 
-	// Балансировка узла. Возвращает новый корень поддерева.
+	// Балансировка узла, возвращает новый корень поддерева
 	AVLNode *balance(AVLNode *node)
 	{
 		if (node == nullptr)
@@ -77,21 +77,22 @@ private:
 		updateHeight(node);
 		int bf = balanceFactor(node);
 
-		if (bf > 1)
-		{									   // перекос влево
-			if (balanceFactor(node->left) < 0) // левый-правый случай
+		if (bf > 1) // перекос влево
+		{
+			if (balanceFactor(node->left) < 0) // случай "лево-право"
 				node->left = leftRotate(node->left);
 			return rightRotate(node);
 		}
-		if (bf < -1)
-		{										// перекос вправо
-			if (balanceFactor(node->right) > 0) // правый-левый случай
+		if (bf < -1) // перекос вправо
+		{
+			if (balanceFactor(node->right) > 0) // случай "право-лево"
 				node->right = rightRotate(node->right);
 			return leftRotate(node);
 		}
-		return node;
+		return node; // баланс в норме
 	}
 
+	// Рекурсивная вставка
 	AVLNode *insert(AVLNode *node, int key)
 	{
 		if (node == nullptr)
@@ -102,9 +103,10 @@ private:
 			node->right = insert(node->right, key);
 		else
 			return node;	  // дубликаты не вставляем
-		return balance(node); // балансируем на обратном пути рекурсии
+		return balance(node); // балансируем при возврате из рекурсии
 	}
 
+	// Рекурсивный поиск
 	bool search(AVLNode *node, int key) const
 	{
 		if (node == nullptr)
@@ -114,6 +116,7 @@ private:
 		return key < node->key ? search(node->left, key) : search(node->right, key);
 	}
 
+	// Симметричный обход (по возрастанию)
 	void inOrder(AVLNode *node) const
 	{
 		if (node == nullptr)
@@ -136,6 +139,7 @@ private:
 		printTree(node->left, level + 1);
 	}
 
+	// Освобождение памяти
 	void destroy(AVLNode *node)
 	{
 		if (node == nullptr)
@@ -153,8 +157,7 @@ public:
 	bool search(int key) const { return search(root, key); }
 	int getHeight() const { return height(root); }
 
-	// Дополнительное задание: максимальный элемент - самый правый узел.
-	// Возвращает false для пустого дерева.
+	// Максимум - самый правый узел. false, если дерево пустое
 	bool findMax(int &result) const
 	{
 		if (root == nullptr)
@@ -176,6 +179,7 @@ public:
 		printTree(root, 0);
 		cout << endl;
 	}
+
 	void printInOrder() const
 	{
 		inOrder(root);
@@ -183,37 +187,40 @@ public:
 	}
 };
 
-// Обычное BST - только для сравнения в части 3 (без балансировки)
+// Обычное BST без балансировки - нужно только для сравнения в части 3
 class SimpleBST
 {
 private:
+	// Узел дерева
 	struct Node
 	{
-		int key;
-		Node *left;
-		Node *right;
+		int key;	 // ключ
+		Node *left;	 // Левый потомок
+		Node *right; // Правый потомокы
 		Node(int k) : key(k), left(nullptr), right(nullptr) {}
 	};
-	Node *root;
+	Node *root; // Корень дерева
 
+	// Рекурсивная вставка, возвращает корень поддерева
 	Node *insert(Node *node, int key)
 	{
-		if (node == nullptr)
+		if (node == nullptr) // нашли место - создаём узел
 			return new Node(key);
 		if (key < node->key)
-			node->left = insert(node->left, key);
+			node->left = insert(node->left, key); // меньше - идём влево
 		else if (key > node->key)
-			node->right = insert(node->right, key);
-		return node;
+			node->right = insert(node->right, key); // больше - идём вправо
+		return node;								// равный ключ (дубликат) не вставляем
 	}
 
+	// Освобождение памяти всего поддерева
 	void destroy(Node *node)
 	{
 		if (node == nullptr)
 			return;
-		destroy(node->left);
+		destroy(node->left); // сначала потомки
 		destroy(node->right);
-		delete node;
+		delete node; // потом сам узел
 	}
 
 public:
@@ -222,8 +229,9 @@ public:
 
 	void insert(int key) { root = insert(root, key); }
 
+	// Итеративный поиск
 	bool search(int key) const
-	{ // итеративный поиск
+	{
 		Node *cur = root;
 		while (cur != nullptr)
 		{
@@ -235,17 +243,15 @@ public:
 	}
 };
 
-// =====================================================================
-// ЧАСТЬ 2. ПРЕФИКСНОЕ ДЕРЕВО (TRIE), только буквы a-z
-// =====================================================================
+// ЧАСТЬ 2. TRIE
 
 class Trie
 {
 private:
 	struct TrieNode
 	{
-		TrieNode *children[26];
-		bool isEndOfWord;
+		TrieNode *children[26]; // потомки по буквам a-z
+		bool isEndOfWord;		// здесь заканчивается слово
 		TrieNode() : isEndOfWord(false)
 		{
 			for (int i = 0; i < 26; i++)
@@ -255,7 +261,7 @@ private:
 
 	TrieNode *root;
 
-	// Слово допустимо, если не пустое и состоит только из a-z
+	// Слово допустимо: не пустое и только a-z
 	static bool isValid(const string &word)
 	{
 		if (word.empty())
@@ -266,6 +272,7 @@ private:
 		return true;
 	}
 
+	// Есть ли у узла потомки
 	static bool hasChildren(TrieNode *node)
 	{
 		for (int i = 0; i < 26; i++)
@@ -274,8 +281,8 @@ private:
 		return false;
 	}
 
-	// Рекурсивное удаление. Возвращает true, если текущий узел
-	// больше не нужен (не конец другого слова и нет потомков) и его можно удалить.
+	// Рекурсивное удаление слова.
+	// true, если узел больше не нужен и его можно удалить
 	bool removeRec(TrieNode *node, const string &word, size_t depth)
 	{
 		if (depth == word.size())
@@ -294,6 +301,7 @@ private:
 		return false;
 	}
 
+	// Освобождение памяти
 	void destroy(TrieNode *node)
 	{
 		if (node == nullptr)
@@ -307,6 +315,7 @@ public:
 	Trie() : root(new TrieNode()) {}
 	~Trie() { destroy(root); }
 
+	// Вставка слова. false, если слово недопустимо
 	bool insert(const string &word)
 	{
 		if (!isValid(word))
@@ -323,6 +332,7 @@ public:
 		return true;
 	}
 
+	// Поиск слова целиком
 	bool search(const string &word) const
 	{
 		if (!isValid(word))
@@ -335,36 +345,35 @@ public:
 				return false;
 			cur = cur->children[index];
 		}
-		return cur->isEndOfWord; // "ca" в дереве как префикс, но не как слово
+		return cur->isEndOfWord;
 	}
 
-	// Дополнительное задание: удаление слова.
-	// Возвращает false, если такого слова нет.
+	// Удаление слова. false, если такого слова нет
 	bool remove(const string &word)
 	{
 		if (!search(word))
 			return false;
-		removeRec(root, word, 0); // корень никогда не удаляем
+		removeRec(root, word, 0); // корень не удаляем
 		return true;
 	}
 };
 
-// =====================================================================
 // ЧАСТЬ 3. СРАВНЕНИЕ AVL И BST
-// =====================================================================
 
-// Выравнивание текста с кириллицей (setw считает байты, а не символы)
+// Выравнивание по правому краю с учётом кириллицы
 string pad(const string &text, int width)
 {
 	int len = 0;
 	for (unsigned char c : text)
-		if ((c & 0xC0) != 0x80)
+		if ((c & 0xC0) != 0x80) // считаем только первые байты символов
 			len++;
 	return string(max(0, width - len), ' ') + text;
 }
 
+// Замер времени вставки и поиска для N элементов
 void compare(int N, bool sortedData)
 {
+	// Готовим данные: 0..N-1, при необходимости перемешиваем
 	vector<int> data(N);
 	for (int i = 0; i < N; i++)
 		data[i] = i;
@@ -412,6 +421,7 @@ void compare(int N, bool sortedData)
 		 << setw(10) << avl.getHeight() << endl;
 }
 
+// Заголовок таблицы сравнения
 void printCompareHeader(const string &title)
 {
 	cout << "\n"
@@ -422,9 +432,7 @@ void printCompareHeader(const string &title)
 		 << setw(10) << "h(AVL)" << endl;
 }
 
-// =====================================================================
 // ДЕМОНСТРАЦИЯ
-// =====================================================================
 
 int main()
 {

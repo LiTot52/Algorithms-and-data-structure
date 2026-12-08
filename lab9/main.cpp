@@ -201,6 +201,7 @@ private:
 		return node;
 	}
 
+	// Симметричный обход: левое поддерево -> узел -> правое поддерево
 	void inOrder(Node *node) const
 	{
 		if (node == nullptr)
@@ -210,6 +211,7 @@ private:
 		inOrder(node->right);
 	}
 
+	// Высота дерева: число узлов на самом длинном пути от корня до листа
 	int height(Node *node) const
 	{
 		if (node == nullptr)
@@ -249,11 +251,11 @@ public:
 	BST() : root(nullptr) {}
 	~BST() { destroy(root); }
 
-	void insert(int key) { root = insert(root, key); }
-	bool search(int key) const { return search(root, key) != nullptr; }
-	void remove(int key) { root = remove(root, key); }
-	bool isEmpty() const { return root == nullptr; }
-	int getHeight() const { return height(root); }
+	void insert(int key) { root = insert(root, key); }					// вставка ключа
+	bool search(int key) const { return search(root, key) != nullptr; } // true, если ключ есть в дереве
+	void remove(int key) { root = remove(root, key); }					// Удаление ключа
+	bool isEmpty() const { return root == nullptr; }					// True, если дерево пустое
+	int getHeight() const { return height(root); }						// высота дерева
 
 	// Симметричный обход
 	void print() const

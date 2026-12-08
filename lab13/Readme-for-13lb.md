@@ -39,6 +39,7 @@ DSU хранит разбиение вершин на компоненты и п
 5. Решена прикладная задача соединения шести городов.
 6. Для графа из шести городов минимальная стоимость и список рёбер выводятся в консоль.
 
+## ???????? ???
 
 ```cpp
 // Лабораторная работа №13. Алгоритмы Прима и Краскала.
@@ -57,68 +58,78 @@ using namespace chrono;
 
 struct Edge
 {
-    int u;
-    int v;
-    int weight;
+    int u;      // первая вершина ребра
+    int v;      // вторая вершина ребра
+    int weight; // стоимость ребра
 };
 
+// Часть 1. Алгоритм Прима с приоритетной очередью.
 class Prim
 {
 private:
-    int vertexCount;
-    vector<vector<pair<int, int>>> graph;
+    int vertexCount;                          // число вершин
+    vector<vector<pair<int, int>>> graph;     // сосед и вес ребра
 
 public:
+    // Создать граф из n вершин без рёбер.
     explicit Prim(int n) : vertexCount(n), graph(n) {}
 
+    // Добавить ребро в обе стороны, так как граф неориентированный.
     void addEdge(int u, int v, int weight)
     {
         graph[u].push_back({v, weight});
         graph[v].push_back({u, weight});
     }
 
+    // Построить MST, начиная с указанной вершины.
     pair<int, vector<Edge>> run(int start = 0) const
     {
-        // Приоритетная очередь хранит рёбра, ведущие к ещё не включённым вершинам.
-        vector<bool> used(vertexCount, false);
+        vector<bool> used(vertexCount, false); // вершины, уже включённые в MST
+        // В очереди сначала идёт ребро с наименьшим весом.
         priority_queue<tuple<int, int, int>,
                        vector<tuple<int, int, int>>,
                        greater<tuple<int, int, int>>> edges;
-        vector<Edge> result;
-        int total = 0;
-        used[start] = true;
+        vector<Edge> result; // рёбра построенного дерева
+        int total = 0;        // суммарный вес MST
+        used[start] = true;   // начинаем дерево с начальной вершины
+        // Добавляем в очередь рёбра, выходящие из начальной вершины.
         for (const pair<int, int>& edge : graph[start])
             edges.push(make_tuple(edge.second, start, edge.first));
 
+        // Добавляем минимальное ребро, пока не включим все вершины.
         while (!edges.empty() && static_cast<int>(result.size()) < vertexCount - 1)
         {
             tuple<int, int, int> current = edges.top();
-            int weight = get<0>(current);
-            int u = get<1>(current);
-            int v = get<2>(current);
-            edges.pop();
-            if (used[v])
+            int weight = get<0>(current); // вес ребра
+            int u = get<1>(current);      // вершина, из которой оно выходит
+            int v = get<2>(current);      // вершина, в которую оно ведёт
+            edges.pop();                  // удалить обработанное ребро
+            if (used[v])                  // не добавлять ребро, создающее цикл
                 continue;
-            used[v] = true;
-            total += weight;
-            result.push_back({u, v, weight});
+            used[v] = true;                         // включить вершину в дерево
+            total += weight;                        // учесть стоимость ребра
+            result.push_back({u, v, weight});       // сохранить ребро MST
+            // Добавить в очередь рёбра из новой вершины к ещё не посещённым.
             for (const pair<int, int>& edge : graph[v])
                 if (!used[edge.first])
                     edges.push(make_tuple(edge.second, v, edge.first));
         }
+        // Если рёбер меньше V-1, граф не связный и MST не существует.
         if (static_cast<int>(result.size()) != vertexCount - 1)
             total = -1;
         return {total, result};
     }
 };
 
+// Часть 2. Система непересекающихся множеств для алгоритма Краскала.
 class DSU
 {
 private:
-    vector<int> parent;
-    vector<int> rank;
+    vector<int> parent; // родитель каждой вершины
+    vector<int> rank;   // приближённая высота дерева множества
 
 public:
+    // Изначально каждая вершина образует отдельное множество.
     explicit DSU(int n) : parent(n), rank(n, 0)
     {
         for (int i = 0; i < n; ++i)
@@ -129,50 +140,53 @@ public:
     {
         // Сжатие пути ускоряет последующие поиски представителя множества.
         if (parent[v] != v)
-            parent[v] = find(parent[v]);
+            parent[v] = find(parent[v]); // сразу связать вершину с корнем
         return parent[v];
     }
 
     bool unite(int a, int b)
     {
-        // Объединение по рангу не даёт деревьям DSU становиться высокими.
-        a = find(a);
-        b = find(b);
-        if (a == b)
+        a = find(a); // найти множество первой вершины
+        b = find(b); // найти множество второй вершины
+        if (a == b)  // вершины уже связаны, новое ребро создало бы цикл
             return false;
+        // Подвесить дерево меньшего ранга к дереву большего ранга.
         if (rank[a] < rank[b])
             swap(a, b);
-        parent[b] = a;
+        parent[b] = a; // объединить два множества
         if (rank[a] == rank[b])
-            ++rank[a];
-        return true;
+            ++rank[a]; // увеличить ранг при равных высотах
+        return true;   // множества успешно объединены
     }
 };
 
+// Отсортировать рёбра и выбрать те, которые соединяют разные компоненты.
 pair<int, vector<Edge>> kruskal(int vertexCount, vector<Edge> edges)
 {
-    // Сортировать рёбра по весу и добавлять только соединяющие разные компоненты.
+    // Краскал рассматривает рёбра от самого лёгкого к самому тяжёлому.
     sort(edges.begin(), edges.end(),
          [](const Edge& a, const Edge& b)
          { return a.weight < b.weight; });
     DSU dsu(vertexCount);
-    vector<Edge> result;
-    int total = 0;
+    vector<Edge> result; // выбранные рёбра MST
+    int total = 0;        // суммарная стоимость дерева
     for (const Edge& edge : edges)
     {
-        if (dsu.unite(edge.u, edge.v))
+        if (dsu.unite(edge.u, edge.v)) // добавляем ребро, если цикла не будет
         {
-            result.push_back(edge);
-            total += edge.weight;
+            result.push_back(edge); // сохранить ребро в порядке выбора
+            total += edge.weight;   // учесть его вес
             if (static_cast<int>(result.size()) == vertexCount - 1)
-                break;
+                break; // остовное дерево уже построено
         }
     }
+    // Недостаточное число рёбер означает, что граф не связный.
     if (static_cast<int>(result.size()) != vertexCount - 1)
         total = -1;
     return {total, result};
 }
 
+// Вывести выбранные рёбра и их веса.
 void printEdges(const vector<Edge>& edges)
 {
     for (const Edge& edge : edges)
@@ -181,20 +195,21 @@ void printEdges(const vector<Edge>& edges)
 
 int main()
 {
-    // Задание 3. Подготовить сеть городов и решить задачу о прокладке дорог.
+    // Часть 3. Подготовить сеть городов и решить задачу о прокладке дорог.
     const int n = 6;
+    // Номера вершин соответствуют городам A, B, C, D, E и F.
     vector<Edge> edges = {
         {0, 1, 4}, {0, 2, 3}, {1, 2, 2},
         {1, 3, 2}, {2, 4, 3}, {3, 4, 5}, {4, 5, 5}
     };
     vector<string> cities = {"A", "B", "C", "D", "E", "F"};
 
-    // Задание 1. Построить MST алгоритмом Прима с приоритетной очередью.
+    // Часть 1. Построить MST алгоритмом Прима с приоритетной очередью.
     Prim prim(n);
     for (const Edge& edge : edges)
         prim.addEdge(edge.u, edge.v, edge.weight);
 
-    auto primResult = prim.run();
+    auto primResult = prim.run(); // запускаем построение остова
     cout << "Алгоритм Прима" << endl;
     if (primResult.first >= 0)
     {
@@ -203,9 +218,9 @@ int main()
         printEdges(primResult.second);
     }
     else
-        cout << "Граф не связный." << endl;
+        cout << "Граф не связный." << endl; // единого остовного дерева нет
 
-    // Задание 2. Построить MST алгоритмом Краскала с использованием DSU.
+    // Часть 2. Построить MST алгоритмом Краскала с использованием DSU.
     auto kruskalResult = kruskal(n, edges);
     cout << "\nАлгоритм Краскала с DSU" << endl;
     if (kruskalResult.first >= 0)
@@ -219,7 +234,7 @@ int main()
     else
         cout << "Граф не связный. Компонент больше одной." << endl;
 
-    // Задание 3. Сравнить время алгоритмов на связных случайных графах.
+    // Дополнительное сравнение времени на связных случайных графах.
     cout << "\nСравнение времени на случайных графах" << endl;
     cout << setw(8) << "V" << setw(15) << "Прим (мкс)"
          << setw(15) << "Краскал (мкс)" << endl;
@@ -227,14 +242,16 @@ int main()
     {
         vector<Edge> randomEdges;
         Prim randomPrim(vertices);
-        mt19937 engine(vertices);
-        uniform_int_distribution<int> weights(1, 1000);
+        mt19937 engine(vertices); // фиксируем генератор для повторяемых запусков
+        uniform_int_distribution<int> weights(1, 1000); // случайные веса рёбер
+        // Цепочка гарантирует связность тестового графа.
         for (int u = 0; u < vertices - 1; ++u)
         {
             int w = weights(engine);
             randomPrim.addEdge(u, u + 1, w);
             randomEdges.push_back({u, u + 1, w});
         }
+        // Добавляем дополнительные случайные рёбра.
         for (int u = 0; u < vertices; ++u)
             for (int count = 0; count < 3; ++count)
             {
@@ -246,12 +263,12 @@ int main()
                     randomEdges.push_back({u, v, w});
                 }
             }
-        auto startPrim = steady_clock::now();
+        auto startPrim = steady_clock::now(); // начало замера Прима
         randomPrim.run();
-        auto finishPrim = steady_clock::now();
-        auto startKruskal = steady_clock::now();
+        auto finishPrim = steady_clock::now(); // конец замера Прима
+        auto startKruskal = steady_clock::now(); // начало замера Краскала
         kruskal(vertices, randomEdges);
-        auto finishKruskal = steady_clock::now();
+        auto finishKruskal = steady_clock::now(); // конец замера Краскала
         cout << setw(8) << vertices
              << setw(15) << duration_cast<microseconds>(finishPrim - startPrim).count()
              << setw(15) << duration_cast<microseconds>(finishKruskal - startKruskal).count()
@@ -260,25 +277,3 @@ int main()
     return 0;
 }
 ```
-
-## Вывод
-
-Реализованы два алгоритма построения минимального остовного дерева. Оба дают минимальную суммарную стоимость для связного графа, а DSU позволяет эффективно исключать циклы в алгоритме Краскала.
-
-## Ответы на контрольные вопросы
-
-1. MST — остовное дерево связного взвешенного графа с минимальной суммой весов рёбер.
-2. MST связывает все вершины, не содержит циклов и содержит `V-1` ребро.
-3. Прим выбирает минимальное ребро из границы уже построенного множества вершин.
-4. На матрице смежности сложность Прима составляет `O(V²)`.
-5. С приоритетной очередью сложность Прима составляет `O((V+E) log V)`.
-6. Краскал сортирует рёбра и добавляет рёбра по возрастанию веса, если они не образуют цикл.
-7. DSU определяет, принадлежат ли две вершины одной компоненте, и объединяет компоненты.
-8. С сортировкой рёбер сложность Краскала составляет `O(E log E)`.
-9. Прим эффективнее на плотных графах и при наличии начальной вершины.
-10. Краскал эффективнее для разреженных графов и для графов с уже отсортированными рёбрами.
-11. Минимальность проверяется свойством безопасного ребра или сравнением с другим известным MST.
-12. Для не связного графа все алгоритмы строят только остов каждой компоненты или сообщают об отсутствии единого MST.
-13. Для максимального остовного дерева рёбра выбирают по убыванию или меняют знак веса.
-14. MST применяется в сетях дорог, электрических сетей, кластеризации и прокладке коммуникаций.
-15. Второй минимальный MST можно искать перебором исключения одного ребра или хранением вторых минимальных путей.
